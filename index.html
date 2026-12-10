@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 4 — Phân tích công việc — Tổ chức bộ máy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 4 — Phân tích công việc</h1>
+    <p>72 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 72 câu, nộp bài mới chấm (tối đa 72 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/72</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/72</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Bản mô tả công việc thường KHÔNG có nội dung sau đây:", "options": {"A": "Phần thông tin chung về công việc", "B": "Phần tóm tắt những nhiệm vụ chính và nhiệm vụ cụ thể trong công việc", "C": "Những mối quan hệ trong công việc", "D": "Trình độ của người lao động"}, "answer": "D"}, {"n": 2, "q": "Phân tích công việc KHÔNG giúp cho tổ chức xây dựng được các văn bản nhằm làm rõ bản chất công việc như:", "options": {"A": "Bản mô tả công việc", "B": "Bản tiêu chuẩn đối với người thực hiện công việc", "C": "Bản tiêu chuẩn thực hiện công việc", "D": "Các đáp án còn lại đều sai"}, "answer": "D"}, {"n": 3, "q": "Văn bản trình bày các điều kiện tiêu chuẩn tối thiểu có thể chấp nhận được mà một người cần phải có để đảm nhiệm và hoàn thành một công việc nhất định nào đó là:", "options": {"A": "Bản mô tả công việc", "B": "Bản tiêu chuẩn thực hiện công việc", "C": "Bản tiêu chuẩn đối với người thực hiện công việc", "D": "Bản tóm tắt kĩ năng"}, "answer": "C"}, {"n": 4, "q": "Nội dung nào KHÔNG có trong bản tiêu chuẩn thực hiện công việc:", "options": {"A": "Phần yêu cầu số lượng công việc", "B": "Phần yêu cầu chất lượng công việc", "C": "Phần yêu cầu thời hạn của sự hoàn thành công việc", "D": "Các điều kiện làm việc"}, "answer": "D"}, {"n": 5, "q": "Phân tích công việc KHÔNG có ý nghĩa nào sau đây:", "options": {"A": "Người quản lý xác định được kì vọng của mình đối với người lao động", "B": "Người lao động hiểu được các nhiệm vụ và trách nhiệm của mình đối với tổ chức", "C": "Người quản lý có thể đưa ra các quyết định về nhân sự không dựa vào các tiêu chuẩn mơ hồ, chủ quan", "D": "Người lao động được trả lương công bằng"}, "answer": "D"}, {"n": 6, "q": "Nên sử dụng các phương pháp thu thập thông tin sơ cấp cho phân tích công việc theo thứ tự:", "options": {"A": "Sử dụng quan sát - trao đổi, bảng hỏi, phỏng vấn, hội thảo chuyên gia", "B": "Sử dụng bảng hỏi, phỏng vấn, quan sát - trao đổi, hội thảo chuyên gia", "C": "Sử dụng phỏng vấn, bảng hỏi, quan sát - trao đổi, hội thảo chuyên gia", "D": "Sử dụng bảng hỏi, quan sát - trao đổi, phỏng vấn, hội thảo chuyên gia"}, "answer": "D"}, {"n": 7, "q": "Sản phẩm đầu ra của phân tích công việc KHÔNG bao gồm:", "options": {"A": "Bản mô tả công việc", "B": "Bản tiêu chuẩn đối với người thực hiện công việc", "C": "Bản tiêu chuẩn thực hiện công việc", "D": "Bản đánh giá kết quả thực hiện công việc"}, "answer": "D"}, {"n": 8, "q": "Bản tiêu chuẩn thực hiện công việc thường KHÔNG có nội dung sau:", "options": {"A": "Phần yêu cầu về số lượng", "B": "Phần yêu cầu về chất lượng", "C": "Thời hạn của sự hoàn thành công việc", "D": "Năng lực của người lao động"}, "answer": "D"}, {"n": 9, "q": "Nội dung nào KHÔNG có trong bản tiêu chuẩn đối với người thực hiện công việc:", "options": {"A": "Phần yêu cầu về chuyên môn", "B": "Phần yêu cầu về kiến thức, kỹ năng", "C": "Phần các tiêu chuẩn đặc thù khác theo yêu cầu công việc", "D": "Các điều kiện làm việc"}, "answer": "D"}, {"n": 10, "q": "Bản mô tả công việc thường KHÔNG có nội dung sau:", "options": {"A": "Phần thông tin chung về công việc", "B": "Phần tóm tắt những nhiệm vụ chính và nhiệm vụ cụ thể trong công việc", "C": "Quyền hạn của người thực hiện công việc", "D": "Mức thưởng được hưởng của người lao động"}, "answer": "D"}, {"n": 11, "q": "Thông tin về mối quan hệ trong công việc thể hiện ở tài liệu nào sau đây?", "options": {"A": "Bản thông báo tuyển dụng", "B": "Bản mô tả công việc", "C": "Bản tiêu chuẩn thực hiện công việc", "D": "Bản tiêu chuẩn đối với người thực hiện công việc"}, "answer": "B"}, {"n": 12, "q": "Yêu cầu của một bản mô tả công việc KHÔNG cần:", "options": {"A": "Sắp xếp các nhiệm vụ và trách nhiệm theo đúng trình tự thực hiện công việc", "B": "Sử dụng văn từ ngắn gọn, súc tích, các từ chỉ hành động để mô tả nhiệm vụ", "C": "Mô tả công việc theo chức danh, vị trí công việc", "D": "Phải phản ánh cả 3 khía cạnh số lượng, chất lượng và thời hạn."}, "answer": "D"}, {"n": 13, "q": "Nội dung nào KHÔNG có trong bản tiêu chuẩn thực hiện công việc:", "options": {"A": "Phần yêu cầu số lượng công việc", "B": "Phần yêu cầu chất lượng công việc", "C": "Phần yêu cầu thời hạn của sự hoàn thành công việc", "D": "Phần yêu cầu kinh nghiệm, thâm niên công tác"}, "answer": "D"}, {"n": 14, "q": "Nội dung nào KHÔNG có trong bản mô tả công việc:", "options": {"A": "Phần xác định công việc", "B": "Sơ yếu lý lịch", "C": "Phần tóm tắt về các nhiệm vụ và trách nhiệm thuộc về công việc", "D": "Các điều kiện làm việc"}, "answer": "B"}, {"n": 15, "q": "Phương pháp thu thập thông tin nào cho phân tích công việc không nên áp dụng với công việc gián tiếp:", "options": {"A": "Sử dụng bảng hỏi", "B": "Hội thảo chuyên gia", "C": "Phỏng vấn", "D": "Quan sát – trao đổi"}, "answer": "D"}, {"n": 16, "q": "Quy trình phân tích công việc có thể tiến hành theo trình tự các bước như thế nào?", "options": {"A": "Chuẩn bị - triển khai – xây dựng và hoàn thiện kết quả phân tích công việc", "B": "Triển khai – xây dựng và hoàn thiện kết quả phân tích công việc – viết lại", "C": "Triển khai – xây dựng và hoàn thiện kết quả phân tích công việc – phê chuẩn", "D": "Chuẩn bị - triển khai – viết lại"}, "answer": "A"}, {"n": 17, "q": "Thông tin điều kiện làm việc thể hiện ở tài liệu nào sau đây?", "options": {"A": "Bản tóm tắt kĩ năng", "B": "Bản mô tả công việc", "C": "Bản tiêu chuẩn thực hiện công việc", "D": "Bản tiêu chuẩn đối với người thực hiện công việc"}, "answer": "B"}, {"n": 18, "q": "Bản mô tả công việc thường KHÔNG có nội dung sau đây:", "options": {"A": "Phần thông tin chung về công việc", "B": "Phần tóm tắt những nhiệm vụ chính và nhiệm vụ cụ thể trong công việc", "C": "Các điều kiện làm việc", "D": "Năng lực của người lao động"}, "answer": "D"}, {"n": 19, "q": "Phát biểu nào sau đây về bản mô tả công việc là đúng?", "options": {"A": "Cung cấp thông tin về chức năng, nhiệm vụ, các mối quan hệ trong công việc, môi trường làm việc và các thông tin khác, giúp chúng ta hiểu được những đặc điểm của một công việc", "B": "Cho chúng ta biết về những yêu cầu năng lực, kĩ năng, kinh nghiệm hay đặc điểm của một người để thực hiện tốt công việc", "C": "Là bản liệt kê các đòi hỏi của công việc đối với người thực hiện về các kiến thức, kĩ năng, kinh nghiệm cần phải có, trình độ giáo dục và đào tạo cần thiết", "D": "Một hệ thống các chỉ tiêu phản ánh các yêu cầu về số lượng và chất lượng của sự hoàn thành các nhiệm vụ được quy định trong bản mô tả công việc"}, "answer": "A"}, {"n": 20, "q": "Quá trình thu thập các tư liệu và đánh giá một cách có hệ thống các thông tin quan trọng có liên quan đến các công việc cụ thể trong tổ chức nhằm làm rõ bản chất của từng công việc là:", "options": {"A": "Đánh giá công việc", "B": "Phân tích công việc", "C": "Đánh giá năng lực", "D": "Các đáp án còn lại đều sai"}, "answer": "B"}, {"n": 21, "q": "Các chỉ tiêu và tiêu chí về số lượng, chất lượng và thời hạn của việc hoàn thành các nhiệm vụ đã được quy định trong bản mô tả công việc nằm trong:", "options": {"A": "Bản mô tả công việc", "B": "Bản tiêu chuẩn thực hiện công việc", "C": "Bản tiêu chuẩn đối với người thực hiện công việc", "D": "Bản tóm tắt kĩ năng"}, "answer": "B"}, {"n": 22, "q": "Bản tiêu chuẩn đối với người thực hiện công việc thường KHÔNG có nội dung sau:", "options": {"A": "Phần yêu cầu về chuyên môn", "B": "Phần kiến thức bổ trợ", "C": "Các kỹ năng, kinh nghiệm", "D": "Tiêu chuẩn hoàn thành công việc"}, "answer": "D"}, {"n": 23, "q": "Những yêu cầu của một bản tiêu chuẩn thực hiện công việc:", "options": {"A": "Trình bày cụ thể, ngắn gọn, đơn giản, dễ hiểu và cố gắng định lượng các chỉ tiêu", "B": "Bao gồm các yêu cầu về chuyên môn liên quan đến rõ ràng tới việc thực hiện công việc", "C": "Thể hiện rõ ràng tách biệt các nhiệm vụ", "D": "Chỉ dẫn chi tiết về công việc"}, "answer": "A"}, {"n": 24, "q": "Tài liệu liệt kê những thông tin về nhiệm vụ, trách nhiệm và điều kiện làm việc và các vấn đề liên quan đến một công việc cụ thể trong tổ chức là:", "options": {"A": "Bản mô tả công việc", "B": "Bản tiêu chuẩn thực hiện công việc", "C": "Bản tiêu chuẩn đối với người thực hiện công việc", "D": "Bản tóm tắt kĩ năng"}, "answer": "A"}, {"n": 25, "q": "Nội dung của Bản mô tả công việc, tiêu chuẩn thực hiện thực công việc và bản tiêu chuẩn đối với người thực hiện công việc có điểm giống nhau nào?", "options": {"A": "Thông tin về chung về công việc", "B": "Giải thích những nhiệm vụ, trách nhiệm, điều kiện làm việc của người lao động", "C": "Hệ thống các chỉ tiêu mô tả mức độ hoàn thành công việc của người lao động", "D": "Đánh giá khả năng làm việc của người lao động"}, "answer": "A"}, {"n": 26, "q": "Đâu là phương pháp thu thập thông tin thứ cấp cho phân tích công việc:", "options": {"A": "Sử dụng bảng hỏi", "B": "Quan sát – trao đổi", "C": "Phỏng vấn", "D": "Tìm văn bản quy định chức năng, nhiệm vụ của đơn vị"}, "answer": "D"}, {"n": 27, "q": "Nội dung nào có trong bản tiêu chuẩn đối với người thực hiện công việc:", "options": {"A": "Phần yêu cầu về chuyên môn, kiến thức, kỹ năng", "B": "Sơ yếu lý lịch", "C": "Phần tóm tắt về các nhiệm vụ và trách nhiệm thuộc về công việc", "D": "Các điều kiện làm việc"}, "answer": "A"}, {"n": 28, "q": "Nội dung nào có trong bản tiêu chuẩn thực hiện công việc:", "options": {"A": "Phần yêu cầu về chuyên môn, kiến thức, kỹ năng", "B": "Phần yêu cầu về tiêu chí tương ứng với các nhiệm vụ", "C": "Phần các tiêu chuẩn đặc thù khác theo yêu cầu công việc", "D": "Các điều kiện làm việc"}, "answer": "B"}, {"n": 29, "q": "Khi trình bày các nhiệm vụ chính và nhiệm vụ cụ thể trong bản mô tả công việc KHÔNG cần:", "options": {"A": "Sử dụng văn từ gắn gọn, súc tích", "B": "Liệt kê các điều kiện làm việc tối thiểu cần có để thực hiện công việc", "C": "Sắp xếp các nhiệm vụ và trách nhiệm theo đúng trình tự thực hiện trong thực tế", "D": "Sử dụng các động từ để diễn đạt các nhiệm vụ"}, "answer": "B"}, {"n": 30, "q": "Yêu cầu của một bản mô tả công việc là:", "options": {"A": "Cần lượng hoá tối đa các tiêu chí chất lượng của công việc", "B": "Liệt kê trình độ chuyên môn cao nhất của người thực hiện", "C": "Nêu các yêu cầu tối thiểu về kiến thức, kỹ năng mà người lao động cần có để thực hiện công việc", "D": "Sắp xếp các nhiệm vụ và trách nhiệm theo đúng trình tự thực hiện trong thực tế"}, "answer": "D"}, {"n": 31, "q": "Phương pháp phỏng vấn trong thu thập thông tin phân tích công việc có hạn chế là:", "options": {"A": "Tính chính xác không cao", "B": "Chỉ được sử dụng để thu thập thông tin bổ sung", "C": "Mất nhiều thời gian và công sức khi thiết kế bảng hỏi", "D": "Mức độ chính xác có thể bị ảnh hưởng bởi tâm lý của người được hỏi"}, "answer": "D"}, {"n": 32, "q": "Nội dung của bản tiêu chuẩn thực hiện công việc KHÔNG bao gồm:", "options": {"A": "Tiêu chí về mặt số lượng các nhiệm vụ", "B": "Tiêu chí về mặt chất lượng các nhiệm vụ", "C": "Thời gian về mặt chất lượng các nhiệm vụ", "D": "Các điều kiện làm việc"}, "answer": "D"}, {"n": 33, "q": "Khi thu thập thông tin trong phân tích công việc bằng phương pháp sử dụng bảng hỏi KHÔNG cần:", "options": {"A": "Thiết kế bảng hỏi", "B": "Quan sát kỹ người lao động làm việc và ghi chép lại quá trình họ làm việc", "C": "Thiết kế các câu hỏi bám sát nội dung thông tin cần thu thập", "D": "Hướng dẫn cách trả lời bảng hỏi cho người lao động"}, "answer": "B"}, {"n": 34, "q": "Nội dung nào có trong bản tiêu chuẩn đối với người thực hiện công việc:", "options": {"A": "Quyền hạn của người thực hiện công việc", "B": "Phần tóm tắt về các nhiệm vụ và trách nhiệm thuộc về công việc", "C": "Các điều kiện làm việc", "D": "Phần yêu cầu về chuyên môn, kiến thức, kỹ năng"}, "answer": "D"}, {"n": 35, "q": "Cần tiến hành phân tích công việc trong trường hợp:", "options": {"A": "Tổ chức mới thành lập và chương trình phân tích công việc được thực hiện lần đầu tiên", "B": "Tất cả các đáp án đều đúng", "C": "Các công việc có sự thay đổi do ảnh hưởng của công nghệ, kỹ thuật thay đổi", "D": "Tổ chức có thêm một số công việc mới"}, "answer": "B"}, {"n": 36, "q": "Bản mô tả công việc bao gồm nội dung:", "options": {"A": "Tiêu chuẩn năng lực cho người đảm nhiệm công việc", "B": "Thời gian hoàn thành của sản phẩm", "C": "Những nhiệm vụ chính và nhiệm vụ cụ the", "D": "Tiêu chí về số lượng và chất lượng công việc"}, "answer": "C"}, {"n": 37, "q": "Điểm giống nhau giữa bản mô tả công việc, bản tiêu chuẩn thực hiện công việc và bản tiêu chuẩn đối với người thực hiện công việc là:", "options": {"A": "Thông tin về chung về công việc", "B": "Giải thích những nhiệm vụ, trách nhiệm, điều kiện làm việc của người lao động", "C": "Hệ thống các chỉ tiêu mô tả mức độ hoàn thành công việc của người lao động", "D": "Đánh giá khả năng làm việc của người lao động"}, "answer": "A"}, {"n": 38, "q": "Sử dụng bảng hỏi trong thu thập thông tin phân tích công việc có ưu điểm là:", "options": {"A": "Tính chính xác của thông tin không phụ thuộc vào tâm lý của người trả lời", "B": "Người lập bảng hỏi không đòi hỏi phải có kinh nghiệm", "C": "Đảm bảo tính chính xác tuyệt đối của thông tin", "D": "Lượng thông tin thu thập được nhiều và nhanh"}, "answer": "D"}, {"n": 39, "q": "Theo góc độ phân công và hiệp tác lao động, “Nghề” là một dạng cụ thể hoàn chỉnh của lao động trong hệ thống phân công lao động xã hội đòi hỏi:", "options": {"A": "Phải được tiến hành với công nghệ và loại công cụ riêng biệt", "B": "Phải được tiến hành theo một nguyên tắc thực hiện riêng", "C": "Phải được tiến hành theo một nguyên tắc thực hiện riêng với công nghệ và loại công cụ riêng biệt", "D": "Phải được tiến hành theo sự phân công công viên của người quản lý"}, "answer": "C"}, {"n": 40, "q": "“Chỉ nêu các tiêu chuẩn ở mức tối thiểu * đủ để người lao động có thể làm được công việc” là yêu cầu đặt ra khi viết:", "options": {"A": "Bản mô tả công việc", "B": "Bản tiêu chuẩn đối với người thực hiện công việc", "C": "Bản tiêu chuẩn thực hiện công việc", "D": "Bản yêu cầu kỹ năng"}, "answer": "B"}, {"n": 41, "q": "Bản mô tả công việc bao gồm nội dung:", "options": {"A": "Tiêu chuẩn năng lực cho người đảm nhiệm công việc", "B": "Thời gian hoàn thành của sản phẩm", "C": "Những nhiệm vụ chính và nhiệm vụ cụ thể", "D": "Tiêu chí về số lượng và chất lượng công việc"}, "answer": "C"}, {"n": 42, "q": "Nội dung của bản mô tả công việc dạng tách KHÔNG gồm:", "options": {"A": "Phần thông tin chung về công việc", "B": "Trình độ của người lao động", "C": "Những mối quan hệ trong công việc", "D": "Phần tóm tắt những nhiệm vụ chính và nhiệm vụ cụ thể trong công việc"}, "answer": "B"}, {"n": 43, "q": "Theo góc độ đào tạo, “Nghề” là tổng hợp của trình độ hiểu biết, kỹ năng, phẩm chất lao động mà người lao động cần phải tiếp thu trong quá trình:", "options": {"A": "Đào tạo chuyên môn kỹ thuật để thực hiện một công việc", "B": "Tích lũy kinh nghiệm trong thực tế để đáp ứng các yêu cầu của công việc", "C": "Đào tạo chuyên môn kỹ thuật và tích lũy kinh nghiệm trong thực tế để đáp ứng các yêu cầu của một dạng cụ thể hoàn chỉnh của các công việc lao động", "D": "Thực hiện chính công việc đó"}, "answer": "C"}, {"n": 44, "q": "Thông tin điều kiện làm việc thể hiện ở tài liệu nào:", "options": {"A": "Bản tóm tắt kỹ năng", "B": "Bản tiêu chuẩn thực hiện công việc", "C": "Bản tiêu chuẩn đối với người thực hiện công việc", "D": "Bản mô tả công việc"}, "answer": "D"}, {"n": 45, "q": "“Công việc” là:", "options": {"A": "Tổng hợp các nhiệm vụ được thực hiện bởi một người hoặc một nhóm người lao động", "B": "Nhiệm vụ của người lao động", "C": "Các phần việc như nhau được giao cho người lao động", "D": "Nhiệm vụ mà người quản lý giao cho người lao động"}, "answer": "A"}, {"n": 46, "q": "Nội dung của bản tiêu chuẩn thực hiện công việc KHÔNG bao gồm:", "options": {"A": "Tiêu chí về mặt số lượng các nhiệm vụ", "B": "Tiêu chí về mặt chất lượng các nhiệm vụ", "C": "Thời gian hoàn thành các nhiệm vụ", "D": "Các điều kiện làm việc"}, "answer": "D"}, {"n": 47, "q": "“Chỉ nêu các tiêu chuẩn ở mức tối thiểu đủ để người lao động có thể làm được công việc” là yêu cầu đặt ra khi viết:", "options": {"A": "Bản mô tả công việc", "B": "Bản tiêu chuẩn đối với người thực hiện công việc", "C": "Bản tiêu chuẩn thực hiện công việc", "D": "Bản yêu cầu kỹ năng"}, "answer": "B"}, {"n": 48, "q": "Trong phân tích công việc, ưu điểm của phương pháp thu thập thông tin thứ cấp là:", "options": {"A": "Dễ dàng cập nhật được hiệu lực của văn bản", "B": "Nhanh, không mất nhiều thời gian và công sức", "C": "Các thông tin thu được đã được lượng hoá", "D": "Các thông tin phong phú, thực tế về công việc"}, "answer": "C"}, {"n": 49, "q": "Khái niệm nào sau đây là đúng với “công việc”:", "options": {"A": "Biểu thị từng hoạt động lao động riêng biệt với mục đích cụ thể mà mỗi người lao động phải thực hiện", "B": "Tất cả những nhiệm vụ được thực hiện bởi cùng một người lao động hoặc một nhóm người lao động", "C": "Là phần việc như nhau được lặp đi lặp lại trong bước công việc", "D": "Là tập hợp những công việc tương tự về nội dung và có liên quan với nhau ở mức độ nhất định với những đặc tính vốn có, đòi hỏi người lao động có những hiểu biết đồng bộ về chuyên môn nghiệp vụ"}, "answer": "B"}, {"n": 50, "q": "Khi tiến hành phân tích công việc bằng phương pháp phỏng vấn KHÔNG cần:", "options": {"A": "Thiết kế sẵn các câu hỏi phỏng vấn", "B": "Làm rõ mục đích của phỏng vấn với người được phỏng vấn", "C": "Tạo không khí thoải mái khi phỏng vấn", "D": "Thiết kế các câu hỏi và phát cho người lao động trả lời"}, "answer": "D"}, {"n": 51, "q": "Phát biểu nào sau đây là đúng về bản mô tả công việc:", "options": {"A": "Là những yêu cầu năng lực, kĩ năng, kinh nghiệm hay đặc điểm của một người để thực hiện tốt công việc", "B": "Là bản liệt kê các kiến thức, kĩ năng, kinh nghiệm, trình độ cần phải có đối với người thực hiện", "C": "Cung cấp thông tin về chức năng, nhiệm vụ, các mối quan hệ trong công việc, môi trường làm việc và các thông tin khác, giúp chúng ta hiểu được những đặc điểm của một công việc", "D": "Một hệ thống các chỉ tiêu phản ánh các yêu cầu về số lượng và chất lượng của sự hoàn thành các nhiệm vụ được quy định trong bản mô tả công việc"}, "answer": "C"}, {"n": 52, "q": "Khi phân tích công việc cho công việc có tính chất gián tiếp, phương pháp thu thập thông tin không nên áp dụng với phương pháp:", "options": {"A": "Sử dụng bảng hỏi", "B": "Phỏng vấn", "C": "Hội thảo chuyên gia", "D": "Quan sát - trao đổi"}, "answer": "D"}, {"n": 53, "q": "Bản mô tả công việc “Gộp” KHÔNG bao gồm nội dung:", "options": {"A": "Thông tin chung về công việc", "B": "Tiêu chuẩn chất lượng đào tạo theo công việc", "C": "Tiêu chuẩn năng lực cho người đảm nhiệm công việc", "D": "Tiêu chuẩn về số lượng, chất lượng công việc"}, "answer": "B"}, {"n": 54, "q": "Các tiêu chí về số lượng, chất lượng và thời hạn của việc hoàn thành các nhiệm vụ đã được quy định trong bản mô tả công việc nằm trong:", "options": {"A": "Bản mô tả công việc", "B": "Bản tiêu chuẩn đối với người thực hiện công việc", "C": "Bản tóm tắt kĩ năng", "D": "Bản tiêu chuẩn thực hiện công việc"}, "answer": "D"}, {"n": 55, "q": "Vai trò của phân tích công việc KHÔNG bao gồm:", "options": {"A": "Người lao động được trả lương công bằng", "B": "Người quản lý xác định được kì vọng của mình đối với người lao động", "C": "Người lao động hiểu được các nhiệm vụ và trách nhiệm của mình đối với tổ chức", "D": "Người quản lý có thể đưa ra các quyết định về nhân sự không dựa vào các tiêu chuẩn mơ hồ, chủ quan"}, "answer": "A"}, {"n": 56, "q": "“Nghề” là tập hợp các công việc tương tự về nội dung và có liên quan với nhau ở một mức độ nhất định với những đặc tính vốn có đòi hỏi người lao động khi thực hiện phải có:", "options": {"A": "Hiểu biết về chuyên môn nghiệp vụ thực hiện công việc đó", "B": "Có kỹ năng, kỹ xảo và kinh nghiệm để thực hiện công việc", "C": "Những hiểu biết đồng bộ về chuyên môn nghiệp vụ, có những kỹ năng, kỹ xảo và kinh nghiệm cần thiết để thực hiện", "D": "Có chuyên môn và có kinh nghiệm giỏi"}, "answer": "C"}, {"n": 57, "q": "Kết quả của phân tích công việc KHÔNG ứng dụng trong hoạt động:", "options": {"A": "Đánh giá thực hiện công việc", "B": "Điều tra xã hội học", "C": "Định mức lao động", "D": "Tuyển dụng lao động"}, "answer": "B"}, {"n": 58, "q": "Để thu thập thông tin trong phân tích công việc, KHÔNG cần tiếp cận đối tượng:", "options": {"A": "Người quản lý trực tiếp", "B": "Người thường xuyên không hoàn thnahf công việc", "C": "Người lao động làm ở vị trí trước và sau công việc đó", "D": "Người phối hợp thường xuyên với người thực hiện chức danh công việc cần phân tích"}, "answer": "B"}, {"n": 59, "q": "Trong quy trình phân tích công việc, KHÔNG cần thực hiện nội dung:", "options": {"A": "Xác định mục đích của phân tích công việc", "B": "Xác định người thực hiện công việc cần phân tích", "C": "Xác định phương pháp thu thập thông tin", "D": "Kiểm chứng thông tin được thu thập"}, "answer": "B"}, {"n": 60, "q": "Nội dung của bản tiêu chuẩn đối với người thực hiện công việc đề cập đến những yêu cầu đặt ra đối với người thực hiện là:", "options": {"A": "Yêu cầu trình độ chuyên môn", "B": "Yêu cầu phẩm chất", "C": "Yêu cầu kỹ năng", "D": "Tất cả các đáp án đều đúng"}, "answer": "D"}, {"n": 61, "q": "Hoạt động sau giai đoạn viết bản thảo mô tả công việc khi thực hiện quy trình triển khai phân tích công việc:", "options": {"A": "Kiểm chứng và lấy ý kiến đầu ra", "B": "Xử lý và xác minh tính chính xác của thông tin", "C": "Viết bản thảo mô tả công việc", "D": "Tất cả các đáp án đều đúng"}, "answer": "A"}, {"n": 62, "q": "Rào cản khi thực hiện phân tích công việc:", "options": {"A": "Bất hợp tác trong phối hợp của các nhân viên cung cấp thông tin", "B": "Bất hợp tác của các cán bộ quản lý trực tiếp", "C": "Bất hợp tác trong phối hợp của các bộ phận liên quan", "D": "Tất cả các đáp án đều đúng"}, "answer": "D"}, {"n": 63, "q": "Trong bản tiêu chuẩn đối với người thực hiện công việc, nội dung tiêu chuẩn năng lực KHÔNG được thể hiện qua:", "options": {"A": "Kiến thức bổ trợ", "B": "Tiêu chí chất lượng lao động hoàn thành", "C": "Thâm niên công tác", "D": "Trình độ chuyên môn"}, "answer": "B"}, {"n": 64, "q": "Ai là người trực tiếp tiến hành phân tích công việc:", "options": {"A": "Giám đốc", "B": "Nhân viên nhân sự", "C": "Trưởng các phòng ban", "D": "Trưởng phòng nhân sự"}, "answer": "B"}, {"n": 65, "q": "Sử dụng phương pháp quan sát – trao đổi khi phân tích công việc có ưu điểm là:", "options": {"A": "Tính chính xác của thông tin không phụ thuộc vào cách diễn đạt của đối tượng khi khảo sát", "B": "Lượng thông tin thu thập được nhiều", "C": "Thông tin thu được đảm bảo tính xác thực", "D": "Tính chính xác của thông tin không phụ thuộc vào cách nhìn nhận của cán bộ khảo sát"}, "answer": "C"}, {"n": 66, "q": "Sử dụng phương pháp quan sát - trao đổi thu thập thông tin phân tích công việc thường được dùng cho:", "options": {"A": "Lập trình viên", "B": "Công nhân may", "C": "Kiến trúc sư", "D": "Luật sư"}, "answer": "B"}, {"n": 67, "q": "Phân tích công việc KHÔNG thực hiện trong trường hợp:", "options": {"A": "Xuất hiện công việc mới", "B": "Có sự thay đổi về người thực hiện công việc", "C": "Có sự thay đổi đáng kể trong nội dụng công việc", "D": "Doanh nghiệp mới thành lập"}, "answer": "B"}, {"n": 68, "q": "Bản mô tả công việc dạng \"gộp\" bao gồm nội dung:", "options": {"A": "Thông tin chung", "B": "Tất cả các đáp án đều đúng", "C": "Tiêu chuẩn thực hiện công việc", "D": "Tiêu chuẩn đối với người thực hiện công việc"}, "answer": "B"}, {"n": 69, "q": "Khái niệm nào sau đây là đúng với “công việc”:", "options": {"A": "Biểu thị từng hoạt động lao động riêng biệt với mục đích cụ thể mà mỗi người lao động phải thực hiện", "B": "Tất cả những nhiệm vụ được thực hiện bởi cùng một người lao động hoặc một nhóm người lao động", "C": "Là phần việc như nhau được lặp đi lặp lại trong bước công việc", "D": "Là tập hợp công việc tương tự về nội dung và có liên quan với nhau ở mức độ nhất định với những đặc tính vốn có, đòi hỏi người lao động có những hiểu biết đồng bộ về chuyên môn nghiệp vụ"}, "answer": "B"}, {"n": 70, "q": "Trong phân tích công việc, phương pháp thu thập thông tin sơ cấp KHÔNG là:", "options": {"A": "Phương pháp quan sát trao đổi", "B": "Phương pháp thống kê", "C": "Phương pháp sử dụng bảng hỏi", "D": "Phương pháp phỏng vấn"}, "answer": "B"}, {"n": 71, "q": "Phân tích công việc là:", "options": {"A": "Chia nhỏ nhiệm vụ của từng phòng/ban các nhiệm vụ gắn với từng công việc", "B": "Tất cả các nhiệm vụ được thực hiện bởi một người lao động hoặc một nhóm người lao động", "C": "Tập hợp các công việc tương tự nhau về nội dung, có mối quan hệ với nhau ở mức độ nhất định", "D": "Thu thập các thông tin về công việc, nghiên cứu công việc để làm rõ bản chất của các công việc"}, "answer": "D"}, {"n": 72, "q": "Khi phân tích công việc bằng phương pháp quan sát – trao đổi, đối tượng quan sát trao đổi là:", "options": {"A": "Những người đang trực tiếp thực hiện công việc", "B": "Người lao động làm ở vị trí trước công việc đó", "C": "Người phối hợp thường xuyên với người thực hiện chức danh công việc cần phân tích", "D": "Các chuyên gia phân tích công việc"}, "answer": "A"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 72 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.filter(L => q.options[L] !== undefined && q.options[L] !== null && String(q.options[L]).trim() !== "").map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+renderHistory();
+</script>
+</body>
+</html>
